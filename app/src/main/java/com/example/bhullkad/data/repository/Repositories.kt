@@ -31,6 +31,7 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun restoreTask(task: Task) = taskDao.insert(task)
     suspend fun archiveCompletedBefore(cutoff: Long): Int = taskDao.archiveCompletedBefore(cutoff)
     suspend fun clearArchive(): Int = taskDao.clearArchive()
+    suspend fun countPending(): Int = taskDao.countPending()
 }
 
 class NoteRepository(private val noteDao: NoteDao) {
@@ -43,6 +44,7 @@ class NoteRepository(private val noteDao: NoteDao) {
 
 class CalendarEventRepository(private val dao: CalendarEventDao) {
     fun eventsForDate(date: String): Flow<List<CalendarEvent>> = dao.observeByDate(date)
+    suspend fun getEventsForDate(date: String): List<CalendarEvent> = dao.getByDate(date)
     fun eventsForMonth(monthPrefix: String): Flow<List<CalendarEvent>> = dao.observeByMonth(monthPrefix)
     suspend fun insert(event: CalendarEvent): Long = dao.insert(event)
     suspend fun delete(event: CalendarEvent) = dao.delete(event)

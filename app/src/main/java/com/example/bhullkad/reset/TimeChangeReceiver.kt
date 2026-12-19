@@ -20,10 +20,11 @@ class TimeChangeReceiver : BroadcastReceiver() {
         if (intent.action !in actions) return
         
         val pending = goAsync()
-        val manager = (context.applicationContext as BhullkadApp).resetManager
+        val app = context.applicationContext as BhullkadApp
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                manager.syncNow()
+                app.resetManager.syncNow()
+                app.notificationScheduler.syncAll()
             } finally {
                 pending.finish()
             }

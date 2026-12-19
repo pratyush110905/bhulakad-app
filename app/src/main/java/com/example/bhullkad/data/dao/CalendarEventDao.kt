@@ -14,6 +14,9 @@ interface CalendarEventDao {
     @Query("SELECT * FROM events WHERE date = :date ORDER BY created_at ASC")
     fun observeByDate(date: String): Flow<List<CalendarEvent>>
 
+    @Query("SELECT * FROM events WHERE date = :date ORDER BY created_at ASC")
+    suspend fun getByDate(date: String): List<CalendarEvent>
+
     @Query("SELECT * FROM events WHERE date LIKE :monthPrefix || '%'")
     fun observeByMonth(monthPrefix: String): Flow<List<CalendarEvent>>
 

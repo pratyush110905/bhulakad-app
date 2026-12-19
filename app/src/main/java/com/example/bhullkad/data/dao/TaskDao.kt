@@ -17,6 +17,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE is_archived = 1 ORDER BY completed_at DESC")
     fun observeArchived(): Flow<List<Task>>
 
+    @Query("SELECT COUNT(*) FROM tasks WHERE is_archived = 0 AND is_completed = 0")
+    suspend fun countPending(): Int
+
     @Insert
     suspend fun insert(task: Task): Long
 

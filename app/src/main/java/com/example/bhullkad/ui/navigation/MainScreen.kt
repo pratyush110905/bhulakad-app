@@ -29,10 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import com.example.bhullkad.notifications.NotificationHelper
 import com.example.bhullkad.ui.screens.CalendarScreen
 import com.example.bhullkad.ui.screens.NotesScreen
 import com.example.bhullkad.ui.screens.TodoScreen
@@ -50,10 +52,27 @@ private enum class AppTab(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun MainScreen(onOpenSettings: () -> Unit) {
+fun MainScreen(
+    onOpenSettings: () -> Unit,
+    requestedTab: String? = null,
+    onTabHandled: () -> Unit = {},
+) {
     val tabs = AppTab.entries
     val pagerState = rememberPagerState(initialPage = 0) { tabs.size }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(requestedTab) {
+        val targetIndex = when (requestedTab) {
+            NotificationHelper.TAB_TODO -> AppTab.TODO.ordinal
+            NotificationHelper.TAB_CALENDAR -> AppTab.CALENDAR.ordinal
+            NotificationHelper.TAB_NOTES -> AppTab.NOTES.ordinal
+            else -> null
+        }
+        if (targetIndex != null) {
+            pagerState.animateScrollToPage(targetIndex)
+            onTabHandled()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.imePadding(),
